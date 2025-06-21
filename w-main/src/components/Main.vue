@@ -869,6 +869,13 @@ export default {
           this.websocket_connected = false;
         };
 
+
+        // Add the onmessage handler here
+        this.websocket.onmessage = (event) => {
+          console.log('WebSocket message received:', event.data);
+          this.handleWebSocketMessage(event.data);
+        };
+
       } catch (error) {
         console.error('Error creating WebSocket:', error);
         this.websocket_connected = false;
@@ -878,18 +885,22 @@ export default {
 
     handleWebSocketMessage(data) {
       try {
-        const message = JSON.parse(data);
+        const message = JSON.parse(data); // Parse the incoming WebSocket message
+
         if (message.type === 'button_press') {
+          const buttonName = message.buttonName; // Extract buttonName
           console.log(`Button pressed: ${buttonName}`);
 
-          // Handle the button press logic here
-          // For example, you can toggle the corresponding signal
+          // Toggle the corresponding signal if it exists
           if (this.signals.hasOwnProperty(buttonName)) {
             this.signals[buttonName] = !this.signals[buttonName];
+          } else {
+            console.warn(`Signal "${buttonName}" not found in signals.`);
           }
         }
       } catch (error) {
         console.error('Error processing WebSocket message:', error);
+        console.log('Raw WebSocket data:', data); // Log raw data for debugging
       }
     },
 

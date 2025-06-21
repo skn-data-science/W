@@ -8,14 +8,14 @@
 /**
  * @brief Pin definitions for LED strips
  */
-#define LED_PORT_R 5    ///< Right LED strip data pin
-#define LED_PORT_L 19   ///< Left LED strip data pin
+#define LED_PORT_R 19    ///< Right LED strip data pin
+#define LED_PORT_L 5     ///< Left  LED strip data pin
 
 /**
  * @brief Manages multiple LED displays and signal lines
  * 
  * This class handles the initialization and control of two LED strips
- * and manages multiple ThreeDigitDisplay and SignalLine instances for 
+ * and manages multiple ThreeDigitDisplay, PaODisplayLine, BusLine and SignalLine instances for 
  * showing values.
  * 
  * @author Bartosz Faruga / MrRooby
@@ -23,13 +23,11 @@
  */
 class DisplayManager {
 private:
-    CRGB *ledsR;           ///< Array for right LED strip
-    CRGB *ledsL;           ///< Array for left LED strip
-    CFastLED stripR;       ///< FastLED controller for right strip
-    CFastLED stripL;       ///< FastLED controller for left strip
+    NeoPixelBus<NeoGrbFeature, NeoEsp32Rmt0Ws2812xMethod> *stripR; ///< NeoPixelBus for left strip
+    NeoPixelBus<NeoGrbFeature, NeoEsp32Rmt1Ws2812xMethod> *stripL; ///< NeoPixelBus for left strip
     int numLedsR;          ///< Number of LEDs in right strip
     int numLedsL;          ///< Number of LEDs in left strip
-    int brightness = 60;   ///< Initial LED brightness level (0-255)
+    int brightness = 60;   ///< LED brightness level (0-255)
 
     /**
      * @brief Initialize the right LED strip
@@ -55,22 +53,33 @@ public:
     ThreeDigitDisplay *i   = nullptr;
 
     // Signal Lines
-    SignalLine *il    = nullptr;
-    SignalLine *wel   = nullptr;
-    SignalLine *wyl   = nullptr;
-    SignalLine *wyad  = nullptr;
-    SignalLine *wei   = nullptr;
-    SignalLine *weak  = nullptr;
-    SignalLine *dod   = nullptr;
-    SignalLine *ode   = nullptr;
-    SignalLine *przep = nullptr;
-    SignalLine *weja  = nullptr;
-    SignalLine *wyak  = nullptr;
-    SignalLine *wea   = nullptr;
-    SignalLine *czyt  = nullptr;
-    SignalLine *pisz  = nullptr;
-    SignalLine *wes   = nullptr;
-    SignalLine *wys   = nullptr;
+    SignalLine *il     = nullptr;
+    SignalLine *wel    = nullptr;
+    SignalLine *wyl    = nullptr;
+    SignalLine *wyad1  = nullptr;
+    SignalLine *stop   = nullptr;
+    SignalLine *wyad2  = nullptr;
+    SignalLine *wei    = nullptr;
+
+    SignalLine *przep1 = nullptr;
+    SignalLine *ode1   = nullptr;
+    SignalLine *dod1   = nullptr;
+    SignalLine *weak   = nullptr;
+    
+    SignalLine *przep2 = nullptr;
+    SignalLine *ode2   = nullptr;
+    SignalLine *dod2   = nullptr;
+    
+    SignalLine *weja   = nullptr;
+    SignalLine *wyak   = nullptr;
+    SignalLine *wea    = nullptr;
+
+    SignalLine *czyt1  = nullptr;
+    SignalLine *czyt2  = nullptr;
+    SignalLine *pisz   = nullptr;
+    
+    SignalLine *wes    = nullptr;
+    SignalLine *wys    = nullptr;
 
     // Bus lines
     BusLine *busA = nullptr;
@@ -80,27 +89,22 @@ public:
     PaODisplayLine *pao[4];
 
 
+
     /**
-     * @brief Construct a new Display Manager
-     * 
-     * @param numLedsR Number of LEDs in right strip
-     * @param numLedsL Number of LEDs in left strip
-     * @param brightness Initial brightness level (0-255)
+     * @brief Constructs a DisplayManager object to control two LED strips.
+     *
+     * Initializes the right and left LED strips with the specified number of LEDs and brightness.
+     * Also sets up all display elements and signal lines for both strips.
+     *
+     * @param numLedsR Number of LEDs on the right LED strip.
+     * @param numLedsL Number of LEDs on the left LED strip.
+     * @param brightness Brightness level for the LED strips.
      */
     DisplayManager(int numLedsR, int numLedsL, int brightness);
 
-    
-    /**
-     * @brief Changes the brightness of the display.
-     * 
-     * This function adjusts the brightness level of the display to the specified value.
-     * 
-     * @param brightness The desired brightness level. The value should be within the
-     *        acceptable range supported by the display hardware.
-     */
-    void changeBrightness(int brightness);
 
-    /*
+    /**
+     * @brief Clear all LED displays
      * 
      * Turns off all LEDs in both strips
      */
