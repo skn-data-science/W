@@ -48,7 +48,7 @@ def get_answer(prompt: str) -> str | None:
                     model="gemini-2.5-flash",
                     input={"user_input": prompt},
                 ) as gen:
-                    resp = client.models.generate_content_stream(
+                    resp = client.models.generate_content(
                         model="gemini-2.5-flash", contents=prompt
                     )
                     output_text = getattr(resp, "text", "") or ""
@@ -63,7 +63,7 @@ def get_answer(prompt: str) -> str | None:
             except Exception:
                 pass
         else:
-            resp = client.models.generate_content_stream(
+            resp = client.models.generate_content(
                 model="gemini-2.5-flash", contents=prompt
             )
 
