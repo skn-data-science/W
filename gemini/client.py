@@ -17,15 +17,12 @@ def _ensure_configured():
     if _configured:
         return
 
-    # Load environment variables from .env if present
     load_dotenv()
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY not set")
     client = genai.Client(api_key=api_key)
     GoogleGenAIInstrumentor().instrument()
-
-    # Model will be instantiated at each call site explicitly
 
     try:
         _langfuse = get_client()
@@ -57,7 +54,6 @@ def get_answer(prompt: str) -> str | None:
                     outer_span.update(output=output_text)
                 except Exception:
                     pass
-            # Ensure trace is persisted
             try:
                 _langfuse.flush()
             except Exception:
