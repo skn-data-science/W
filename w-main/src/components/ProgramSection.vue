@@ -21,12 +21,12 @@
         class="execution-btn execution-btn--compile"
       >
         <CompileIcon />
-        <span>Kompiluj</span>
+        <span>{{ $t('execution.compile') }}</span>
       </button>
 
       <button v-else @click="enableProgramEditing" :disabled="manualMode" class="execution-btn execution-btn--edit">
         <EditIcon />
-        <span>Edytuj</span>
+        <span>{{ $t('execution.edit') }}</span>
       </button>
     </div>
   </div>
@@ -34,14 +34,13 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import CompileIcon from '@/assets/svg/CompileIcon.vue';
 import EditIcon from '@/assets/svg/EditIcon.vue';
 import CodeMirrorEditor from '@/components/CodeMirrorEditor.vue';
 
 // WLAN
-import { parse } from '@/WLAN/parser';
-import { analyzeSemantics } from '@/WLAN/semanticAnalyzer';
-import { generateMicroProgram, injectCJumpMeta } from '@/WLAN/microGenerator';
+import { compileAsmToMicroProgram } from '@/WLAN/asmPipeline';
 
 const props = defineProps({
   manualMode: { type: Boolean, required: true },
@@ -57,15 +56,20 @@ const emit = defineEmits(['update:code', 'log', 'initMemory', 'reset-registers']
 
 const programLocal = ref(props.program);
 const programCompiled = ref(false);
+const { t } = useI18n();
 
+// ENTRY POINT FUNCTION FOR COMPILATION
 function compileProgram() {
+  console.log(t('logs.compileStart'));
   try {
     if (props.autoResetOnAsmCompile) {
       emit('reset-registers');
     }
 
-    const ast = parse(programLocal.value);
-    const analyzedNodes = analyzeSemantics(ast);
+    const { ir, initAssignments: dataAssignments, microProgram, microAsmText } = compileAsmToMicroProgram(
+      programLocal.value,
+      props.commandList
+    );
 
     const opcodeLookup = new Map();
     props.commandList.forEach((cmd, idx) => {
@@ -76,133 +80,65 @@ function compileProgram() {
       }
     });
 
-    const addrBits = props.addresBits;
-    const codeBits = props.codeBits;
-    const addressSpace = 2 ** addrBits;
+    const addressSpace = 2 ** props.addresBits;
     const addressMask = addressSpace - 1;
-    const maxOpcode = 2 ** codeBits - 1;
+    const maxOpcode = 2 ** props.codeBits - 1;
 
-    const initAssignments = [];
-    for (const node of analyzedNodes) {
-      if (node.type === 'Directive' && node._initMemory) {
-        const { addr, val } = node._initMemory;
-        initAssignments.push({ addr, val });
-      } else if (node.type === 'Directive' && Array.isArray(node._initMemoryList)) {
-        for (const entry of node._initMemoryList) {
-          initAssignments.push({ addr: entry.addr, val: entry.val });
-        }
+    const initAssignments = dataAssignments.map((entry) => ({ addr: entry.addr, val: entry.val }));
+
+    for (const node of ir.instructions) {
+      const opcodeKey = String(node.name || '').toUpperCase();
+      const opcode = opcodeLookup.get(opcodeKey);
+      if (opcode == null) {
+        throw new Error(t('logs.compileMissingOpcode', { name: node.name }));
       }
-    }
-
-    let pcAddr = 0;
-    for (const node of analyzedNodes) {
-      if (node.type === 'Instruction') {
-        const opcodeKey = String(node.name || '').toUpperCase();
-        const opcode = opcodeLookup.get(opcodeKey);
-        if (opcode == null) {
-          throw new Error(`Nie znaleziono definicji rozkazu "${node.name}" w aktualnej liscie rozkazow.`);
-        }
-        if (opcode > maxOpcode) {
-          throw new Error(`Rozkaz "${node.name}" o indeksie ${opcode} przekracza limit ${maxOpcode} wynikajacy z ${codeBits} bitow kodu.`);
-        }
-
-        const argVal = node.operands?.[0]?.value ?? 0;
-        if (argVal < 0 || argVal > addressMask) {
-          throw new Error(
-            `Argument ${argVal} instrukcji "${node.name}" wykracza poza zakres 0..${addressMask} dla ${addrBits} bitow adresu.`
-          );
-        }
-
-        const encodedValue = opcode * addressSpace + argVal;
-        initAssignments.push({ addr: pcAddr, val: encodedValue });
-        pcAddr++;
-      } else if (node.type === 'Directive' && node.name?.toUpperCase() === 'ORG') {
-        pcAddr = node.operands?.[0]?.value ?? pcAddr;
+      if (opcode > maxOpcode) {
+        throw new Error(
+          t('logs.compileOpcodeTooLarge', {
+            name: node.name,
+            opcode,
+            maxOpcode,
+            codeBits: props.codeBits,
+          })
+        );
       }
+
+      const argVal = node.operands?.[0]?.value ?? 0;
+      if (argVal < 0 || argVal > addressMask) {
+        throw new Error(
+          t('logs.compileArgOutOfRange', {
+            arg: argVal,
+            name: node.name,
+            max: addressMask,
+            addrBits: props.addresBits,
+          })
+        );
+      }
+
+      const encodedValue = opcode * addressSpace + argVal;
+      initAssignments.push({ addr: node.address, val: encodedValue });
     }
 
     if (initAssignments.length) {
       emit('initMemory', initAssignments);
     }
 
-    let microProgram = generateMicroProgram(analyzedNodes, props.commandList);
-    microProgram = injectCJumpMeta(microProgram);
-
-    const asmFragments = [];
-    let lineNo = 0;
-
-    for (const entry of microProgram) {
-      for (const phase of entry.phases) {
-        if (phase.conditional === true) {
-          const cond = phase;
-          const flag = cond.flag;
-          const labels = cond.__labels || {};
-          const tLabel = labels.t || 'zero';
-          const fLabel = labels.f || 'notzero';
-          const prefixArr = cond.__prefix;
-
-          const t = cond.truePhases?.[0] ?? {};
-          const f = cond.falsePhases?.[0] ?? {};
-          const trueSignals = Object.keys(t)
-            .filter((k) => t[k])
-            .join(' ');
-          const falseSignals = Object.keys(f)
-            .filter((k) => f[k])
-            .join(' ');
-
-          const prefix = prefixArr && prefixArr.length ? prefixArr.join(' ') + ' ' : '';
-
-          cond.srcLine = lineNo;
-          asmFragments.push(`@${fLabel} ${prefix}IF ${flag} THEN @${tLabel} ELSE @${fLabel};`);
-          lineNo++;
-
-          t.srcLine = lineNo;
-          asmFragments.push(trueSignals ? `@${tLabel} ${trueSignals};` : `@${tLabel};`);
-          lineNo++;
-
-          if (falseSignals) {
-            f.srcLine = lineNo;
-            asmFragments.push(`@${fLabel} ${falseSignals};`);
-            lineNo++;
-          }
-        } else {
-          const signals = Object.keys(phase)
-            .filter((key) => phase[key] === true)
-            .join(' ');
-
-          if (signals.trim()) {
-            phase.srcLine = lineNo;
-            asmFragments.push(`${signals};`);
-            lineNo++;
-          }
-        }
-      }
-
-      const extra = entry.meta?.postAsm;
-      if (extra?.length) {
-        for (const line of extra) {
-          asmFragments.push(`${line};`);
-          lineNo++;
-        }
-      }
-    }
-
-    const finalMicroSignals = asmFragments.join('\n');
-    emit('update:code', { text: finalMicroSignals, program: microProgram });
+    console.log('Generated micro program:', microProgram);
+    emit('update:code', { text: microAsmText, program: microProgram });
 
     programCompiled.value = true;
-    emit('log', { message: 'Program skompilowany pomyślnie przy użyciu systemu WLAN', class: 'kompilator rozkazów' });
+    emit('log', { message: t('logs.programCompiledWlan'), class: 'compiler' });
   } catch (error) {
     if (error && (error.level || error.code || error.hint || error.loc || error.frame)) {
       emit('log', {
-        message: `Błąd kompilacji: ${error.message || String(error)}`,
+        message: t('logs.compileError', { message: error.message || String(error) }),
         class: 'Error',
         error: error,
       });
     } else {
-      const parts = [`Błąd kompilacji: ${error?.message || String(error)}`];
+      const parts = [t('logs.compileError', { message: error?.message || String(error) })];
       if (error && error.frame) parts.push('\n' + error.frame);
-      if (error && error.hint) parts.push(`\nPodpowiedź: ${error.hint}`);
+      if (error && error.hint) parts.push(`\n${t('logs.compileHint', { hint: error.hint })}`);
       emit('log', { message: parts.join(''), class: 'Error' });
     }
   }
@@ -210,7 +146,7 @@ function compileProgram() {
 
 function enableProgramEditing() {
   programCompiled.value = false;
-  emit('log', { message: 'Program odblokowany do edycji', class: 'system' });
+  emit('log', { message: t('logs.programUnlocked'), class: 'system' });
 }
 </script>
 
@@ -260,13 +196,5 @@ function enableProgramEditing() {
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;
-}
-
-.monaco-container {
-  flex-grow: 1;
-  min-height: 300px;
-  border: 1px solid var(--panelOutlineColor, black);
-  border-radius: var(--default-border-radius, 0.25rem);
-  background-color: var(--panelBackgroundColor, white);
 }
 </style>
