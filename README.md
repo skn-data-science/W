@@ -29,43 +29,29 @@ Data artifacts (mounted in ./data):
 ```
 
 ## Prerequisites
-- Python 3.10+
+- Python 3.12+
+- [uv](https://docs.astral.sh/uv/) package manager
 - A valid Gemini API key (passed in each `/chat` request body)
 - (Optional) Docker & Docker Compose
 
-## Quick Start (Local, Windows PowerShell)
-```powershell
+## Quick Start
+```bash
 # 1. Install dependencies
-pip install --upgrade pip
-pip install -r requirements.txt
+uv sync
 
-# 2. Place your PDFs in .\data\pdfs and .prg files in .\data\prg
+# 2. Place your PDFs in data/pdfs and .prg files in data/prg
 
 # 3. (Optional) Regenerate chunks (writes output_chunks.jsonl)
-python generate_rag_data.py
+uv run python generate_rag_data.py
 
 # 4. Start API (Swagger at http://127.0.0.1:8000/docs)
-python api.py
+uv run python api.py
 ```
-
-### Quick Start (Linux/macOS)
-```bash
-pip install -r requirements.txt
-python generate_rag_data.py
-python api.py
-```
-
-## Docker Deployment
-Build + run with compose (preferred; mounts `./data` for persistence):
-```powershell
-docker compose up --build
-```
-Then visit: http://localhost:8000/docs
 
 ## Conversation Storage
 SQLite file: `data/conversations.db` (table `conversations`). Each row includes query, response, derived context, system/base chunks, full assembled prompt, and timestamp.
 
-## Docker Usage Notes
+## Docker Deployment
 The `docker-compose.yml` mounts `./data` to persist:
 - Chunk artifacts (embeddings, FAISS index)
 - Conversation history
@@ -74,8 +60,7 @@ Build & run:
 ```powershell
 docker compose up --build
 ```
-Then access:
-- Swagger: http://localhost:8000/docs
+Then visit: http://localhost:8000/docs
 
 To force re-embedding after content changes:
 1. Modify PDFs / `.prg` files
