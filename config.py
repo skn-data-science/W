@@ -1,11 +1,7 @@
-from __future__ import annotations
-
 from pathlib import Path
 from pydantic import BaseModel
 from typing import List
 
-
-# ----- Paths / files -----
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 
@@ -17,6 +13,8 @@ EMBEDDINGS_FILE = DATA_DIR / "chunk_embeddings.npy"
 
 
 class Chunk(BaseModel):
+    """Schema for a single text chunk."""
+
     content: str
     source: str
     tags: List[str] = []
@@ -24,6 +22,8 @@ class Chunk(BaseModel):
 
 
 class Settings:
+    """Application-level settings including the response schema for chunk generation."""
+
     response_schema = {
         "type": "array",
         "items": {

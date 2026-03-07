@@ -1,10 +1,11 @@
-from __future__ import annotations
+from typing import Optional
 
 from embeddings.initialize import RAGState
 from .retrieval import retrieve_relevant_chunks
 
 
-def format_history(history: list[dict] | None, max_turns: int = 6) -> str:
+def format_history(history: Optional[list[dict]], max_turns: int = 6) -> str:
+    """Format recent conversation history into a readable string."""
     if not history:
         return ""
     recent = history[-max_turns:]
@@ -20,6 +21,7 @@ def format_history(history: list[dict] | None, max_turns: int = 6) -> str:
 
 
 def construct_prompt(state: RAGState, query: str, history_text: str = ""):
+    """Build the full prompt with system prompt, context, history and query."""
     relevant = retrieve_relevant_chunks(state, query)
     context = "\n\n".join(c["content"] for c in relevant)
     full = (

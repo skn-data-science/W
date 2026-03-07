@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from dataclasses import dataclass
 from typing import Optional
 import os
@@ -26,6 +24,7 @@ class RAGState:
 
 
 def initialize_system() -> RAGState:
+    """Load the embedding model, chunks, prompt config, and build the FAISS index."""
     model_name = os.getenv("EMBEDDING_MODEL", "Qwen/Qwen3-Embedding-0.6B")
     print(f"Loading embedding model: {model_name} ...")
     model = SentenceTransformer(model_name)

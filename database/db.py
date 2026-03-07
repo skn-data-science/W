@@ -1,14 +1,10 @@
-from __future__ import annotations
-
 from pathlib import Path
 from contextlib import contextmanager
 from typing import Generator
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, Column, Integer, Text, DateTime
 from sqlalchemy.orm import sessionmaker, declarative_base, Session
 from datetime import datetime
-from sqlalchemy import Column, Integer, Text, DateTime
 
-# Paths
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(exist_ok=True)
@@ -34,11 +30,12 @@ class Conversation(Base):
 
 
 def init_db():
-    # Tables are created from the metadata of Conversation now merged here.
+    """Create all database tables if they don't exist."""
     Base.metadata.create_all(bind=engine)
 
 
 def get_db():
+    """FastAPI dependency that provides a database session."""
     db = SessionLocal()
     try:
         yield db
@@ -48,6 +45,7 @@ def get_db():
 
 @contextmanager
 def session_scope() -> Generator[Session, None, None]:
+    """Context manager that provides a transactional database session."""
     session = SessionLocal()
     try:
         yield session

@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import json
 from pathlib import Path
 
@@ -10,6 +8,7 @@ from sentence_transformers import SentenceTransformer
 
 
 def load_json(path: Path):
+    """Load and parse a JSON file from the given path."""
     try:
         with path.open("r", encoding="utf-8") as f:
             return json.load(f)
@@ -26,6 +25,7 @@ def compute_and_cache_embeddings(
     embeddings_file: Path,
     index_file: Path,
 ):
+    """Compute embeddings for chunks and build/load a FAISS index, caching both to disk."""
     texts = [c["content"] for c in chunks]
 
     if embeddings_file.exists():
