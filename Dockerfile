@@ -17,6 +17,6 @@ COPY . /app
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev
 
-EXPOSE 8000
+EXPOSE 8001
 
 CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
