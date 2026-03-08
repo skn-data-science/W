@@ -12,7 +12,12 @@ import uvicorn
 from database.db import get_db, init_db, Conversation
 from embeddings.initialize import initialize_system, RAGState
 from rag.prompt_utils import construct_prompt, format_history
-from gemini.client import get_answer
+from gemini.client import (
+    GeminiRequestError,
+    InvalidGeminiAPIKeyError,
+    MissingGeminiAPIKeyError,
+    get_answer,
+)
 
 
 class ChatResponse(BaseModel):
@@ -26,7 +31,7 @@ class ChatRequest(BaseModel):
     """Schema for the chat endpoint request. Requires a Gemini API key."""
 
     query: str
-    api_key: str
+    api_key: Optional[str] = None
     history: Optional[list[dict]] = None
 
 
@@ -52,12 +57,8 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost",
-        "http://127.0.0.1",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    # Echo the caller origin for every request so CORS also works with credentials.
+    allow_origin_regex=".*",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -74,9 +75,14 @@ async def chat_endpoint(payload: ChatRequest, db: Session = Depends(get_db)):
 
     history_text = format_history(payload.history)
     full_prompt, context = construct_prompt(state, query, history_text)
-    answer = await run_in_threadpool(get_answer, full_prompt, payload.api_key)
-    if not answer:
-        answer = "Sorry, I failed to get a response from Gemini. Please try again."
+    try:
+        answer = await run_in_threadpool(get_answer, full_prompt, payload.api_key)
+    except MissingGeminiAPIKeyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except InvalidGeminiAPIKeyError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    except GeminiRequestError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     convo = Conversation(
         query=query,
