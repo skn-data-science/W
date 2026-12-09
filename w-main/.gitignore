@@ -1,0 +1,66 @@
+# Dependencies and build outputs
+node_modules/
+.next/
+/out/
+/dist/
+/dist-ssr/
+
+# Local environment (keep shareable templates)
+.env*
+!.env.example
+!.env.*.example
+
+# Generated Next.js types and local assistant scaffolding
+/next-env.d.ts
+/AGENTS.md
+/CLAUDE.md
+*.tsbuildinfo
+
+# Test reports, browser artifacts and generated migration evidence
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+.playwright-mcp/
+/cypress/videos/
+/cypress/screenshots/
+/Docs/Verification/*
+!/Docs/Verification/Readme.md
+
+# Logs and caches
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+.cache/
+.turbo/
+.eslintcache
+*.local
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local deployment metadata
+.netlify/
+.vercel/
+
+# Local scratch file
+/kod
+/materials

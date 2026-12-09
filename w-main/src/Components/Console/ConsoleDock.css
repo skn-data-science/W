@@ -1,0 +1,163 @@
+.console-dock[data-editor-console-dock],
+.console-wrap[data-editor-console-dock] {
+  min-width: 0;
+  width: 100%;
+}
+
+.console-dock[data-editor-console-dock] {
+  position: relative;
+}
+
+.controls-rail[data-editor-console-dock] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 0.5rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--console-divider);
+  background: color-mix(in srgb, var(--backgroundColor) 50%, var(--panelBackgroundColor));
+}
+
+.console-control-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 0.375rem;
+}
+
+.controls-rail svg[data-editor-console-dock] {
+  width: 1rem;
+  height: 1rem;
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.rail-btn[data-editor-console-dock] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 0.375rem;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0.375rem;
+  outline: none;
+  border: 1px solid var(--panelOutlineColor);
+  border-radius: var(--default-border-radius);
+  background: var(--buttonBackgroundColor);
+  color: var(--buttonTextColor);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.rail-btn[data-editor-console-dock]:not(:disabled):hover {
+  background: var(--buttonHoverColor);
+  border-color: var(--primaryColor);
+  transform: none;
+}
+
+.rail-btn[data-editor-console-dock]:not(:disabled):active {
+  background: var(--buttonActiveColor);
+  transform: none;
+}
+
+.rail-btn[data-editor-console-dock]:focus-visible {
+  outline: 2px solid var(--primaryColor);
+  outline-offset: 2px;
+}
+
+.rail-btn[data-editor-console-dock]:disabled {
+  opacity: 0.45;
+  filter: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.rail-btn.active[data-editor-console-dock] {
+  border-color: var(--primaryColor);
+  background: color-mix(in srgb, var(--primaryColor) 10%, var(--panelBackgroundColor));
+  color: var(--primaryColor);
+}
+
+.rail-btn.rail-btn--step[data-editor-console-dock] {
+  border-color: #003c7d;
+  background: #003c7d;
+  color: #fff;
+}
+
+.rail-btn.rail-btn--step[data-editor-console-dock]:not(:disabled):hover {
+  border-color: #00529f;
+  background: #00529f;
+}
+
+.divider[data-editor-console-dock] {
+  align-self: center;
+  width: 1px;
+  height: 1.25rem;
+  background: var(--console-divider);
+}
+
+.spinning svg[data-editor-console-dock] {
+  animation: console-progress 0.8s linear infinite;
+}
+
+@keyframes console-progress {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.console-dock.console-collapsed[data-editor-console-dock] {
+  height: 6px;
+  min-height: 6px;
+}
+
+.console-dock-indicator[data-editor-console-dock] {
+  height: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  border-radius: var(--default-border-radius);
+  background: var(--panelOutlineColor);
+  cursor: pointer;
+}
+
+.console-dock-indicator[data-editor-console-dock]:hover,
+.console-dock-indicator[data-editor-console-dock]:focus-visible {
+  background: var(--primaryColor);
+  transform: none;
+}
+
+.console-dock-indicator.has-errors[data-editor-console-dock] {
+  background: #b91c1c;
+}
+
+@media (max-width: 600px) {
+  .controls-rail[data-editor-console-dock] {
+    gap: 0.375rem;
+    padding: 0.5rem;
+  }
+
+  .console-control-group {
+    gap: 0.25rem;
+  }
+
+  .divider[data-editor-console-dock] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinning svg[data-editor-console-dock] {
+    animation: none;
+  }
+}
