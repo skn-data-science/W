@@ -81,3 +81,7 @@ Use `npm run build` and `npm start` for a production server, or `npm run build:s
 - [`src/app/`](src/app/), [`src/Components/`](src/Components/), and [`src/Editor/`](src/Editor/) — web app, machine diagram, and code editors.
 - [`Tests/`](Tests/) — unit and browser tests.
 - [`HfProxy/`](HfProxy/) and [`WebSocketProtocol.md`](WebSocketProtocol.md) — optional chat proxy and ESP32 connection guide.
+
+## License
+
+This project is licensed under the [Apache License 2.0](License).
