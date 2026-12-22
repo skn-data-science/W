@@ -68,19 +68,20 @@ For a longer exercise, open **Settings** → **Choose lab**. The built-in labs c
 Use Node.js 24+ and npm. From the repository root, run the following commands and open [localhost:3000](http://localhost:3000).
 
 ```sh
+cd w-main
 npm ci
 npm run dev
 ```
 
-Use `npm run build` and `npm start` for a production server, or `npm run build:static` for a static export in `out/`. See [`.env.example`](.env.example) for optional configuration.
+Use `npm run build` and `npm start` for a production server, or `npm run build:static` for a static export in `out/`. See [`.env.example`](w-main/.env.example) for optional configuration.
 
 ## Repository map
 
-- [`src/Machine/`](src/Machine/) — simulator state, micro-operations, and [built-in labs](src/Machine/Data/Labs.js).
-- [`src/Assembler/`](src/Assembler/) — ASMW compiler and [instruction reference](src/Assembler/Docs/Commands.md).
-- [`src/app/`](src/app/), [`src/Components/`](src/Components/), and [`src/Editor/`](src/Editor/) — web app, machine diagram, and code editors.
-- [`Tests/`](Tests/) — unit and browser tests.
-- [`HfProxy/`](HfProxy/) and [`WebSocketProtocol.md`](WebSocketProtocol.md) — optional chat proxy and ESP32 connection guide.
+- [`w-main/src/Machine/`](w-main/src/Machine/) — simulator state, micro-operations, and [built-in labs](w-main/src/Machine/Data/Labs.js).
+- [`w-main/src/Assembler/`](w-main/src/Assembler/) — ASMW compiler and [instruction reference](w-main/src/Assembler/Docs/Commands.md).
+- [`w-main/src/app/`](w-main/src/app/), [`w-main/src/Components/`](w-main/src/Components/), and [`w-main/src/Editor/`](w-main/src/Editor/) — web app, machine diagram, and code editors.
+- [`w-main/Tests/`](w-main/Tests/) — unit and browser tests.
+- [`w-main/HfProxy/`](w-main/HfProxy/) and [`w-main/WebSocketProtocol.md`](w-main/WebSocketProtocol.md) — optional chat proxy and ESP32 connection guide.
 
 ## License
 
